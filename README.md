@@ -9,11 +9,13 @@ and various car options (e.g., Park & Ride) into complete passenger itineraries.
 
 Transportation agencies might want to extend the functionality of their
 trip planner to improve the overall user experience for their OTP implementation.
-otp-middleware is a potential way for agencies to fill in those gaps. It provides:
+otp-middleware is a potential way for agencies to fill in those gaps.
+It provides features such as:
 
 - user management and storage,
-- trip monitoring,
-- and other features (TODO).
+- trip monitoring, including trip update notifications,
+- live journey tracking, including step-by-step instructions,
+- basic usage reporting (requests, user counts and API calls).
 
 ## Deployment
 The easiest way to deploy otp-middleware is to use the included Docker Compose configuration.
@@ -64,7 +66,15 @@ It's also possible to run otp-middleware via Docker (see Deployment above)
 
 ### Auth0
 
-TODO: Add Auth0 setup instructions.
+You can use a new or existing Auth0 tenant with at least:
+- a Machine-to-Machine application (for OTP-middleware to check credentials and delete accounts),
+- a Web or Single-Page Application for any UI clients.
+
+Note the Auth0 domain, API client ID and secret for each application.
+For the Machine-to-Machine application, enter those values into
+`AUTH0_DOMAIN`, `AUTH0_API_CLIENT`, and `AUTH0_API_SECRET`, respectively, in OTP-middleware's env.yml.
+
+Authentication can be using Auth0's own user database or one of the credentials provider.
 
 #### Auth0 Scope
 
