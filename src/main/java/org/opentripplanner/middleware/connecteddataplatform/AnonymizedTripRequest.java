@@ -1,8 +1,8 @@
 package org.opentripplanner.middleware.connecteddataplatform;
 
-import com.mongodb.client.FindIterable;
 import org.opentripplanner.middleware.models.TripRequest;
 import org.opentripplanner.middleware.models.TripSummary;
+import org.opentripplanner.middleware.otp.graphql.PlanDateTimeInput;
 import org.opentripplanner.middleware.otp.graphql.PlanLocationInput;
 import org.opentripplanner.middleware.otp.graphql.PlanModesInput;
 import org.opentripplanner.middleware.otp.graphql.PlanTransitModesInput;
@@ -76,28 +76,32 @@ public class AnonymizedTripRequest {
     public AnonymizedTripRequest() {
     }
 
-    public AnonymizedTripRequest(TripRequest tripRequest, FindIterable<TripSummary> tripSummaries) {
+    public AnonymizedTripRequest(TripRequest tripRequest, Iterable<TripSummary> tripSummaries) {
         this.requestId = tripRequest.batchId;
         this.fromPlace = getPlaceCoordinates(tripSummaries, true, tripRequest.origin.location);
         this.toPlace = getPlaceCoordinates(tripSummaries, false, tripRequest.destination.location);
 
         QueryVariables queryVariables = tripRequest.otp2QueryParams;
         if (queryVariables != null) {
-            this.timeSelection = queryVariables.dateTime.latestArrival != null
-                ? AnonymousTripType.ARRIVE_BY
-                : AnonymousTripType.DEPART_AT;
+            PlanDateTimeInput dateTime = queryVariables.dateTime;
+            // Handle null if for any reason the dateTime field persisted in the TripRequest is null or missing.
+            if (dateTime != null) {
+                this.timeSelection = dateTime.latestArrival != null
+                    ? AnonymousTripType.ARRIVE_BY
+                    : AnonymousTripType.DEPART_AT;
 
-            // Default to current time
-            LocalDateTime parsedDate = DateTimeUtils.nowAsLocalDateTime();
-            if (this.timeSelection == AnonymousTripType.DEPART_AT) {
-                parsedDate = DateTimeUtils.getDateTimeFromString(queryVariables.dateTime.earliestDeparture, OTP_DATETIME_FORMAT_PATTERN);
-            }
-            if (this.timeSelection == AnonymousTripType.ARRIVE_BY) {
-                parsedDate = DateTimeUtils.getDateTimeFromString(queryVariables.dateTime.latestArrival, OTP_DATETIME_FORMAT_PATTERN);
-            }
+                // Default to current time
+                LocalDateTime parsedDate = DateTimeUtils.nowAsLocalDateTime();
+                if (this.timeSelection == AnonymousTripType.DEPART_AT) {
+                    parsedDate = DateTimeUtils.getDateTimeFromString(dateTime.earliestDeparture, OTP_DATETIME_FORMAT_PATTERN);
+                }
+                if (this.timeSelection == AnonymousTripType.ARRIVE_BY) {
+                    parsedDate = DateTimeUtils.getDateTimeFromString(dateTime.latestArrival, OTP_DATETIME_FORMAT_PATTERN);
+                }
 
-            this.date = getStringFromDate(parsedDate, "yyyy-MM-dd");
-            this.time = getStringFromDate(parsedDate, "HH:mm");
+                this.date = getStringFromDate(parsedDate, "yyyy-MM-dd");
+                this.time = getStringFromDate(parsedDate, "HH:mm");
+            }
             this.mode = getModesForAnonymizedRequests(queryVariables.modesList);
         }
 
@@ -119,7 +123,7 @@ public class AnonymizedTripRequest {
      * can be used. If not they are removed. The place value is assumed to be in the format 'location::lat,lon'.
      */
     private static Coordinates getPlaceCoordinates(
-        FindIterable<TripSummary> tripSummaries,
+        Iterable<TripSummary> tripSummaries,
         boolean isFirstLeg,
         PlanLocationInput place
     ) {
@@ -164,6 +168,7 @@ public class AnonymizedTripRequest {
      * @return A list of strings, and at a minimum, a list with one element which is an empty string.
      */
     public static List<String> getModes(PlanModesInput tripRequestModes) {
+        // TODO: Is the blank entry needed?
         List<String> modes = new ArrayList<>(List.of(""));
 
         if (tripRequestModes == null) {
