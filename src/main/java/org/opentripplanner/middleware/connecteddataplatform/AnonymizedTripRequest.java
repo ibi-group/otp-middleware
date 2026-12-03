@@ -5,6 +5,7 @@ import org.opentripplanner.middleware.models.TripRequest;
 import org.opentripplanner.middleware.models.TripSummary;
 import org.opentripplanner.middleware.otp.graphql.PlanLocationInput;
 import org.opentripplanner.middleware.otp.graphql.PlanModesInput;
+import org.opentripplanner.middleware.otp.graphql.PlanTransitModesInput;
 import org.opentripplanner.middleware.otp.graphql.QueryVariables;
 import org.opentripplanner.middleware.otp.graphql.TransportMode;
 import org.opentripplanner.middleware.otp.response.Itinerary;
@@ -16,7 +17,6 @@ import org.opentripplanner.middleware.utils.DateTimeUtils;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import static org.opentripplanner.middleware.utils.DateTimeUtils.OTP_DATETIME_FORMAT_PATTERN;
 import static org.opentripplanner.middleware.utils.DateTimeUtils.getStringFromDate;
@@ -160,7 +160,7 @@ public class AnonymizedTripRequest {
     }
 
     /**
-     * Extract modes from the trip request and return as an array.
+     * Extract modes explicitly defined from the trip request and return as a list.
      * @return A list of strings, and at a minimum, a list with one element which is an empty string.
      */
     public static List<String> getModes(PlanModesInput tripRequestModes) {
@@ -170,11 +170,25 @@ public class AnonymizedTripRequest {
             return modes;
         }
 
-        modes.addAll(tripRequestModes.direct);
-        modes.addAll(tripRequestModes.transit.access);
-        modes.addAll(tripRequestModes.transit.egress);
-        modes.addAll(tripRequestModes.transit.access);
-        modes.addAll(tripRequestModes.transit.transit.stream().map(TransportMode::toString).collect(Collectors.toList()));
+        if (tripRequestModes.direct != null) {
+            modes.addAll(tripRequestModes.direct);
+        }
+
+        PlanTransitModesInput transitInput = tripRequestModes.transit;
+        if (transitInput != null) {
+            if (transitInput.access != null) {
+                modes.addAll(transitInput.access);
+            }
+            if (transitInput.egress != null) {
+                modes.addAll(transitInput.egress);
+            }
+            if (transitInput.transfer != null) {
+                modes.addAll(transitInput.transfer);
+            }
+            if (transitInput.transit != null) {
+                modes.addAll(transitInput.transit.stream().map(TransportMode::toString).toList());
+            }
+        }
 
         return modes;
     }
