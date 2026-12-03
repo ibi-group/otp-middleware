@@ -7,6 +7,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.opentripplanner.middleware.models.TripRequest;
 import org.opentripplanner.middleware.otp.graphql.PlanCoordinateInput;
+import org.opentripplanner.middleware.otp.graphql.PlanDateTimeInput;
 import org.opentripplanner.middleware.otp.graphql.PlanLabeledLocationInput;
 import org.opentripplanner.middleware.otp.graphql.PlanLocationInput;
 import org.opentripplanner.middleware.otp.graphql.PlanModesInput;
@@ -22,7 +23,6 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 class AnonymizedTripRequestTest {
     @Test
@@ -92,8 +92,9 @@ class AnonymizedTripRequestTest {
         return transportMode;
     }
 
-    @Test
-    void buildAnonymizedTripRequestWithNullDateTime() {
+    @ParameterizedTest
+    @MethodSource("buildAnonymizedTripRequestCases")
+    void buildAnonymizedTripRequest(String date, String time, AnonymousTripType timeSelection) {
         QueryVariables variables = new QueryVariables();
         variables.destination = new PlanLabeledLocationInput();
         variables.destination.label = "destination";
@@ -104,6 +105,15 @@ class AnonymizedTripRequestTest {
         variables.origin.location = new PlanLocationInput();
         variables.origin.location.coordinate = new PlanCoordinateInput();
         variables.modes = createSimpleTransitInput();
+        if (date != null && time != null) {
+            variables.dateTime = new PlanDateTimeInput();
+            String dateTimeString = String.format("%sT%s-05:00", date, time);
+            if (timeSelection == AnonymousTripType.DEPART_AT) {
+                variables.dateTime.earliestDeparture = dateTimeString;
+            } else {
+                variables.dateTime.latestArrival = dateTimeString;
+            }
+        }
 
         TripRequest tripRequest = new TripRequest();
         tripRequest.otp2QueryParams = variables;
@@ -111,7 +121,16 @@ class AnonymizedTripRequestTest {
         tripRequest.destination = variables.destination;
 
         AnonymizedTripRequest anonymized = new AnonymizedTripRequest(tripRequest, List.of());
-        assertNull(anonymized.date);
-        assertNull(anonymized.time);
+        assertEquals(date, anonymized.date);
+        assertEquals(time, anonymized.time);
+        assertEquals(timeSelection, anonymized.timeSelection);
+    }
+
+    private static Stream<Arguments> buildAnonymizedTripRequestCases() {
+        return Stream.of(
+            Arguments.of(null, null, null),
+            Arguments.of("2026-04-18", "14:37", AnonymousTripType.DEPART_AT),
+            Arguments.of("2026-04-18", "14:37", AnonymousTripType.ARRIVE_BY)
+        );
     }
 }
