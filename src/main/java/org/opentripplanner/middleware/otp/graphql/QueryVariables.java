@@ -18,7 +18,6 @@ public class QueryVariables {
     public String mobilityProfile;
     public PlanModesInput modes;
     public List<TransportMode> modesList;
-    public int numItineraries;
     public RoutesAndTrips preferred;
     public String time;
     public PlanLabeledLocationInput destination;
