@@ -1,7 +1,5 @@
 package org.opentripplanner.middleware.otp.graphql;
 
-import org.apache.commons.lang3.StringUtils;
-
 /** Describes a transport mode for OTP GraphQL */
 public class TransportMode {
     /** A mode such as WALK, BUS, BIKE */
