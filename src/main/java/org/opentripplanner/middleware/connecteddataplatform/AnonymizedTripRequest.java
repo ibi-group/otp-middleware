@@ -1,5 +1,6 @@
 package org.opentripplanner.middleware.connecteddataplatform;
 
+import org.checkerframework.checker.nullness.qual.NonNull;
 import org.opentripplanner.middleware.models.TripRequest;
 import org.opentripplanner.middleware.models.TripSummary;
 import org.opentripplanner.middleware.otp.graphql.PlanDateTimeInput;
@@ -171,21 +172,14 @@ public class AnonymizedTripRequest {
         List<String> modes = new ArrayList<>();
 
         if (tripRequestModes != null) {
-            if (tripRequestModes.direct != null) {
-                modes.addAll(tripRequestModes.direct);
-            }
+            addModes(modes, tripRequestModes.direct);
 
             PlanTransitModesInput transitInput = tripRequestModes.transit;
             if (transitInput != null) {
-                if (transitInput.access != null) {
-                    modes.addAll(transitInput.access);
-                }
-                if (transitInput.egress != null) {
-                    modes.addAll(transitInput.egress);
-                }
-                if (transitInput.transfer != null) {
-                    modes.addAll(transitInput.transfer);
-                }
+                addModes(modes, transitInput.access);
+                addModes(modes, transitInput.egress);
+                addModes(modes, transitInput.transfer);
+
                 if (transitInput.transit != null) {
                     modes.addAll(transitInput.transit.stream().map(TransportMode::toString).toList());
                 }
@@ -194,6 +188,12 @@ public class AnonymizedTripRequest {
 
         if (modes.isEmpty()) modes.add("");
         return modes;
+    }
+
+    private static void addModes(@NonNull List<String> modeList, List<String> modesToAdd) {
+        if (modesToAdd != null) {
+            modeList.addAll(modesToAdd);
+        }
     }
 
     /**
