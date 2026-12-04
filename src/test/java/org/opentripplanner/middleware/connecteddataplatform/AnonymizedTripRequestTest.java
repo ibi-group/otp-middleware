@@ -67,10 +67,10 @@ class AnonymizedTripRequestTest {
         return Stream.of(
             Arguments.of(null, Set.of("")),
             Arguments.of(new PlanModesInput(), Set.of("")),
-            Arguments.of(walkOnlyInput, Set.of("", "WALK")),
-            Arguments.of(walkAccessModeInput, Set.of("", "WALK")),
-            Arguments.of(createSimpleTransitInput(), Set.of("", "SUBWAY", "BUS")),
-            Arguments.of(incompleteAccessModeInput, Set.of("", "BICYCLE"))
+            Arguments.of(walkOnlyInput, Set.of("WALK")),
+            Arguments.of(walkAccessModeInput, Set.of("WALK")),
+            Arguments.of(createSimpleTransitInput(), Set.of("SUBWAY", "BUS")),
+            Arguments.of(incompleteAccessModeInput, Set.of("BICYCLE"))
         );
     }
 

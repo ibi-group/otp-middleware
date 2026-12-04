@@ -168,33 +168,31 @@ public class AnonymizedTripRequest {
      * @return A list of strings, and at a minimum, a list with one element which is an empty string.
      */
     public static List<String> getModes(PlanModesInput tripRequestModes) {
-        // TODO: Is the blank entry needed?
-        List<String> modes = new ArrayList<>(List.of(""));
+        List<String> modes = new ArrayList<>();
 
-        if (tripRequestModes == null) {
-            return modes;
-        }
+        if (tripRequestModes != null) {
+            if (tripRequestModes.direct != null) {
+                modes.addAll(tripRequestModes.direct);
+            }
 
-        if (tripRequestModes.direct != null) {
-            modes.addAll(tripRequestModes.direct);
-        }
-
-        PlanTransitModesInput transitInput = tripRequestModes.transit;
-        if (transitInput != null) {
-            if (transitInput.access != null) {
-                modes.addAll(transitInput.access);
-            }
-            if (transitInput.egress != null) {
-                modes.addAll(transitInput.egress);
-            }
-            if (transitInput.transfer != null) {
-                modes.addAll(transitInput.transfer);
-            }
-            if (transitInput.transit != null) {
-                modes.addAll(transitInput.transit.stream().map(TransportMode::toString).toList());
+            PlanTransitModesInput transitInput = tripRequestModes.transit;
+            if (transitInput != null) {
+                if (transitInput.access != null) {
+                    modes.addAll(transitInput.access);
+                }
+                if (transitInput.egress != null) {
+                    modes.addAll(transitInput.egress);
+                }
+                if (transitInput.transfer != null) {
+                    modes.addAll(transitInput.transfer);
+                }
+                if (transitInput.transit != null) {
+                    modes.addAll(transitInput.transit.stream().map(TransportMode::toString).toList());
+                }
             }
         }
 
+        if (modes.isEmpty()) modes.add("");
         return modes;
     }
 
