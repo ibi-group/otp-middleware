@@ -21,14 +21,10 @@ public class MonitoredTripLegacyPlanConverterTest {
 
         assertNotNull(result);
         assertNotNull(result.dateTime);
-        String dateTimeValue;
-        if (isArriveBy) {
-            assertNotNull(result.dateTime.latestArrival);
-            dateTimeValue = result.dateTime.latestArrival;
-        } else {
-            assertNotNull(result.dateTime.earliestDeparture);
-            dateTimeValue = result.dateTime.earliestDeparture;
-        }
+        String dateTimeValue = isArriveBy
+            ? result.dateTime.latestArrival
+            : result.dateTime.earliestDeparture;
+        assertNotNull(dateTimeValue);
         assertEquals(DateTimeUtils.getStringFromDate(
             DateTimeUtils.makeOtpZonedDateTime(
                 legacyVariables.date, legacyVariables.time).toOffsetDateTime(),
