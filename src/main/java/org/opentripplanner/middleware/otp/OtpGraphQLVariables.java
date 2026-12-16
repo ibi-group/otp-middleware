@@ -27,6 +27,7 @@ public class OtpGraphQLVariables implements Cloneable {
     public String mobilityProfile;
     public PlanModesInput modes;
     public List<OtpGraphQLTransportMode> modesList;
+    public int numItineraries;
     public OtpGraphQLRoutesAndTrips preferred;
     public String time;
     public PlanLabeledLocationInput destination;
@@ -55,6 +56,7 @@ public class OtpGraphQLVariables implements Cloneable {
         if (modes != null) {
             clone.modes = modes.clone();
         }
+        clone.numItineraries = numItineraries;
         if (preferred != null) {
             clone.preferred = preferred.clone();
         }
