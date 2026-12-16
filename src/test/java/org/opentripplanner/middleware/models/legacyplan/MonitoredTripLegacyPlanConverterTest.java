@@ -8,7 +8,7 @@ import org.opentripplanner.middleware.utils.DateTimeUtils;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-public class MonitoredTripLegacyPlanConverterTest {
+class MonitoredTripLegacyPlanConverterTest {
     @ParameterizedTest
     @ValueSource(booleans = { true, false })
     void canConvertDateTime(boolean isArriveBy) {
@@ -32,5 +32,28 @@ public class MonitoredTripLegacyPlanConverterTest {
             ),
             dateTimeValue
         );
+    }
+
+    @Test
+    void canConvertOriginAndDestination() {
+        OtpGraphQLVariablesLegacyPlan legacyVariables = new OtpGraphQLVariablesLegacyPlan();
+        legacyVariables.fromPlace = "Trip start::33.123,-84.567";
+        legacyVariables.toPlace = "Trip end::33.789,-84.123";
+
+        var result = MonitoredTripLegacyPlanConverter.convert(legacyVariables);
+
+        assertNotNull(result);
+        assertNotNull(result.origin);
+        assertNotNull(result.destination);
+
+        assertEquals("Trip start", result.origin.label);
+        assertNotNull(result.origin.location.coordinate);
+        assertEquals(33.123, result.origin.location.coordinate.latitude, 0.0005);
+        assertEquals(-84.567, result.origin.location.coordinate.longitude, 0.0005);
+
+        assertEquals("Trip end", result.destination.label);
+        assertNotNull(result.destination.location.coordinate);
+        assertEquals(33.789, result.destination.location.coordinate.latitude, 0.0005);
+        assertEquals(-84.123, result.destination.location.coordinate.longitude, 0.0005);
     }
 }
