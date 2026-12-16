@@ -32,6 +32,12 @@ class MonitoredTripLegacyPlanConverterTest {
             ),
             dateTimeValue
         );
+
+        // Should still populate legacy fields date and time in the planConnection parameters,
+        // for reference.
+        assertEquals(result.arriveBy, legacyVariables.arriveBy);
+        assertEquals(result.date, legacyVariables.date);
+        assertEquals(result.time, legacyVariables.time);
     }
 
     @Test

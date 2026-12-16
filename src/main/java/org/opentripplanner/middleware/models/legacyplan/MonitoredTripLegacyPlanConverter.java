@@ -21,6 +21,12 @@ public class MonitoredTripLegacyPlanConverter {
             converted.destination = createPlace(legacyVariables.toPlace);
         }
 
+        // Still populate arriveBy, date, and time in the planConnection params,
+        // but these are only for reference.
+        converted.arriveBy = legacyVariables.arriveBy;
+        converted.date = legacyVariables.date;
+        converted.time = legacyVariables.time;
+
         return converted;
     }
 
