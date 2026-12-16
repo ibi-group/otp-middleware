@@ -14,7 +14,6 @@ import org.slf4j.LoggerFactory;
 
 import javax.ws.rs.core.UriBuilder;
 import java.net.URI;
-import java.time.ZonedDateTime;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -75,16 +74,7 @@ public class OtpDispatcher {
         OtpGraphQLQuery<OtpGraphQLVariables> query = new OtpGraphQLQuery<>();
         query.query = GraphQLUtils.getPlanQueryTemplate();
         query.variables = params;
-        ZonedDateTime parsedDate = DateTimeUtils.makeOtpPlanConnectionZonedDateTime(params.date, params.time);
-
-        if (params.arriveBy) {
-            query.variables.dateTime.earliestDeparture = null;
-            query.variables.dateTime.latestArrival = DateTimeUtils.getStringFromDate(parsedDate.toOffsetDateTime(), DateTimeUtils.OTP_DATETIME_FORMAT_PATTERN);
-        }
-        if (!params.arriveBy) {
-            query.variables.dateTime.latestArrival = null;
-            query.variables.dateTime.earliestDeparture = DateTimeUtils.getStringFromDate(parsedDate.toOffsetDateTime(), DateTimeUtils.OTP_DATETIME_FORMAT_PATTERN);
-        }
+        query.variables.dateTime = DateTimeUtils.getDateTime(params.date, params.time, params.arriveBy);
 
         return sendOtpPostRequest(
             version,

@@ -2,6 +2,7 @@ package org.opentripplanner.middleware.utils;
 
 import jersey.repackaged.com.google.common.collect.Lists;
 import org.opentripplanner.middleware.bugsnag.BugsnagReporter;
+import org.opentripplanner.middleware.otp.graphql.PlanDateTimeInput;
 import org.opentripplanner.middleware.triptracker.TripTrackingData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -427,5 +428,22 @@ public class DateTimeUtils {
      */
     public static Date dateAsSeconds() {
         return new Date(Instant.now().getEpochSecond());
+    }
+
+    public static PlanDateTimeInput getDateTime(String date, String time, boolean isArriveBy) {
+        ZonedDateTime zonedDateTime = makeOtpPlanConnectionZonedDateTime(date, time);
+        String dateTimeValue = getStringFromDate(
+            zonedDateTime.toOffsetDateTime(),
+            OTP_DATETIME_FORMAT_PATTERN
+        );
+
+        PlanDateTimeInput result = new PlanDateTimeInput();
+        if (isArriveBy) {
+            result.latestArrival = dateTimeValue;
+        } else {
+            result.earliestDeparture = dateTimeValue;
+        }
+
+        return result;
     }
 }
