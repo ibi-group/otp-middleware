@@ -66,16 +66,14 @@ public class MonitoredTripLegacyPlanConverter {
 
                 // Access, transfer and egress can be complicated depending on the primary mode.
 
-                // CAR_PARKING and BICYCLE_PARKING: car/bike is access, and walk is transfer and egress
+                transit.access = List.of("WALK");
+                transit.transfer = List.of("WALK");
+                transit.egress = List.of("WALK");
+                // CAR_PARKING and BICYCLE_PARKING: access is car/bike, transfer and egress is walk.
                 if (legacyModes.contains("CAR_PARK")) {
                     transit.access = List.of("CAR_PARKING");
-                    transit.transfer = List.of("WALK");
-                    transit.egress = List.of("WALK");
-                }
-                if (legacyModes.contains("BICYCLE_PARK")) {
+                } else if (legacyModes.contains("BICYCLE_PARK")) {
                     transit.access = List.of("BICYCLE_PARKING");
-                    transit.transfer = List.of("WALK");
-                    transit.egress = List.of("WALK");
                 }
             } else {
                 modes.directOnly = true;

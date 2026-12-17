@@ -1,5 +1,6 @@
 package org.opentripplanner.middleware.models.legacyplan;
 
+import jersey.repackaged.com.google.common.collect.Lists;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -89,15 +90,20 @@ class MonitoredTripLegacyPlanConverterTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "BICYCLE", "CAR" })
+    @ValueSource(strings = { "", "BICYCLE", "CAR" })
     void canConvertParkAndRideModes(String vehicleType) {
         OtpGraphQLVariablesLegacyPlan legacyVariables = new OtpGraphQLVariablesLegacyPlan();
-        legacyVariables.modes = List.of(
+        legacyVariables.modes = Lists.newArrayList(
             new OtpGraphQLTransportModeLegacyPlan("WALK", null),
             new OtpGraphQLTransportModeLegacyPlan("BUS", null),
-            new OtpGraphQLTransportModeLegacyPlan("SUBWAY", null),
-            new OtpGraphQLTransportModeLegacyPlan(vehicleType, "PARK")
+            new OtpGraphQLTransportModeLegacyPlan("SUBWAY", null)
         );
+        boolean isWalk = vehicleType.isEmpty();
+        String expectedAccessMode = "WALK";
+        if (!isWalk) {
+            legacyVariables.modes.add(new OtpGraphQLTransportModeLegacyPlan(vehicleType, "PARK"));
+            expectedAccessMode = vehicleType + "_PARKING";
+        }
 
         var result = MonitoredTripLegacyPlanConverter.convert(legacyVariables);
         assertNotNull(result);
@@ -107,7 +113,7 @@ class MonitoredTripLegacyPlanConverterTest {
         assertFalse(result.modes.directOnly);
         assertTrue(result.modes.transitOnly);
         assertNull(result.modes.direct);
-        assertEquals(List.of(vehicleType + "_PARKING"), result.modes.transit.access);
+        assertEquals(List.of(expectedAccessMode), result.modes.transit.access);
         // Walk on transfer and egress, the traveler gave up their car at the first transit stop.
         assertEquals(List.of("WALK"), result.modes.transit.transfer);
         assertEquals(List.of("WALK"), result.modes.transit.egress);
