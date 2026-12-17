@@ -118,12 +118,19 @@ class MonitoredTripLegacyPlanConverterTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "WALK", "BICYCLE", "CAR" })
+    @ValueSource(strings = { "WALK", "BICYCLE", "CAR", "BICYCLE_RENT" })
     void canConvertDirectOnlyModes(String mode) {
+        String convertedMode = mode;
+        String basicMode = mode;
+        String qualifier = null;
+        if ("BICYCLE_RENT".equals(mode)) {
+            convertedMode = "BICYCLE_RENTAL";
+            basicMode = "BICYCLE";
+            qualifier = "RENT";
+        }
+
         OtpGraphQLVariablesLegacyPlan legacyVariables = new OtpGraphQLVariablesLegacyPlan();
-        legacyVariables.modes = List.of(
-            new OtpGraphQLTransportModeLegacyPlan(mode, null)
-        );
+        legacyVariables.modes = List.of(new OtpGraphQLTransportModeLegacyPlan(basicMode, qualifier));
 
         var result = MonitoredTripLegacyPlanConverter.convert(legacyVariables);
         assertNotNull(result);
@@ -133,6 +140,6 @@ class MonitoredTripLegacyPlanConverterTest {
         assertTrue(result.modes.directOnly);
         assertFalse(result.modes.transitOnly);
         assertNull(result.modes.transit);
-        assertEquals(List.of(mode), result.modes.direct);
+        assertEquals(List.of(convertedMode), result.modes.direct);
     }
 }

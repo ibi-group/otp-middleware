@@ -74,7 +74,7 @@ public class MonitoredTripLegacyPlanConverter {
                 }
             } else {
                 modes.directOnly = true;
-                modes.direct = legacyModes;
+                modes.direct = converted.modesList.stream().map(mode -> mode.mode).toList();
             }
         }
 
