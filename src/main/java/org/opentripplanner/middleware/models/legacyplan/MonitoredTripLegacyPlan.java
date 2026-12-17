@@ -20,8 +20,6 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class MonitoredTripLegacyPlan extends Model {
 
-    public static final String USER_ID_FIELD_NAME = "userId";
-
     /**
      * Mongo Id of the {@link OtpUser} who owns this monitored trip.
      */

@@ -1,6 +1,7 @@
 package org.opentripplanner.middleware.models.legacyplan;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.opentripplanner.middleware.models.MonitoredTrip;
 import org.opentripplanner.middleware.otp.OtpGraphQLTransportMode;
 import org.opentripplanner.middleware.otp.OtpGraphQLVariables;
 import org.opentripplanner.middleware.otp.graphql.PlanCoordinateInput;
@@ -81,6 +82,18 @@ public class MonitoredTripLegacyPlanConverter {
             }
         }
 
+        converted.arriveBy = legacyVariables.arriveBy;
+        converted.banned = legacyVariables.banned;
+        converted.bikeReluctance = legacyVariables.bikeReluctance;
+        converted.carReluctance = legacyVariables.carReluctance;
+        converted.mobilityProfile = legacyVariables.mobilityProfile;
+        converted.numItineraries = legacyVariables.numItineraries;
+        converted.preferred = legacyVariables.preferred;
+        converted.unpreferred = legacyVariables.unpreferred;
+        converted.walkReluctance = legacyVariables.walkReluctance;
+        converted.walkSpeed = legacyVariables.walkSpeed;
+        converted.wheelchair = legacyVariables.wheelchair;
+
         // Still populate arriveBy, date, and time in the planConnection params,
         // but these are only for reference.
         converted.arriveBy = legacyVariables.arriveBy;
@@ -105,5 +118,40 @@ public class MonitoredTripLegacyPlanConverter {
             place.location.coordinate.longitude = Double.parseDouble(coordParts[1]);
         }
         return place;
+    }
+
+    public static MonitoredTrip convert(MonitoredTripLegacyPlan trip) {
+        MonitoredTrip convertedTrip = new MonitoredTrip();
+        convertedTrip.id = trip.id;
+
+        convertedTrip.arrivalVarianceMinutesThreshold = trip.arrivalVarianceMinutesThreshold;
+        convertedTrip.departureVarianceMinutesThreshold = trip.departureVarianceMinutesThreshold;
+        convertedTrip.leadTimeInMinutes = trip.leadTimeInMinutes;
+        convertedTrip.excludeFederalHolidays = trip.excludeFederalHolidays;
+        convertedTrip.friday = trip.friday;
+        convertedTrip.from = trip.from;
+        convertedTrip.isActive = trip.isActive;
+        convertedTrip.isDeleted = trip.isDeleted;
+        convertedTrip.itinerary = trip.itinerary;
+        convertedTrip.itineraryExistence = trip.itineraryExistence;
+        convertedTrip.journeyState = trip.journeyState;
+        convertedTrip.monday = trip.monday;
+        convertedTrip.notifyAtLeadingInterval = trip.notifyAtLeadingInterval;
+        convertedTrip.notifyOnAlert = trip.notifyOnAlert;
+        convertedTrip.notifyOnItineraryChange = trip.notifyOnItineraryChange;
+        convertedTrip.snoozed = trip.snoozed;
+        convertedTrip.saturday = trip.saturday;
+        convertedTrip.thursday = trip.thursday;
+        convertedTrip.to = trip.to;
+        convertedTrip.tripName = trip.tripName;
+        convertedTrip.tuesday = trip.tuesday;
+        convertedTrip.userId = trip.userId;
+
+        convertedTrip.otp2QueryParams = new OtpGraphQLVariables();
+        convertedTrip.otp2QueryParams = trip.otp2QueryParams != null
+            ? convert(trip.otp2QueryParams)
+            : new OtpGraphQLVariables();
+
+        return convertedTrip;
     }
 }
