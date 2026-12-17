@@ -6,7 +6,12 @@ import org.opentripplanner.middleware.otp.OtpGraphQLVariables;
 import org.opentripplanner.middleware.otp.graphql.PlanCoordinateInput;
 import org.opentripplanner.middleware.otp.graphql.PlanLabeledLocationInput;
 import org.opentripplanner.middleware.otp.graphql.PlanLocationInput;
+import org.opentripplanner.middleware.otp.graphql.PlanModesInput;
+import org.opentripplanner.middleware.otp.graphql.PlanTransitModesInput;
+import org.opentripplanner.middleware.otp.graphql.TransportMode;
 import org.opentripplanner.middleware.utils.DateTimeUtils;
+
+import java.util.List;
 
 public class MonitoredTripLegacyPlanConverter {
     public static OtpGraphQLVariables convert(OtpGraphQLVariablesLegacyPlan legacyVariables) {
@@ -23,6 +28,13 @@ public class MonitoredTripLegacyPlanConverter {
         }
 
         if (legacyVariables.modes != null) {
+            // Transit modes in legacy plan query have no qualifiers.
+            List<String> legacyModes = legacyVariables.modes.stream().map(Object::toString).toList();
+            // Subset of OTP transit modes (excludes airplane, carpool, coach, snow, taxi)
+            List<String> transitModes = List.of(
+                "BUS", "CABLE_CAR", "FERRY", "FUNICULAR", "GONDOLA", "MONORAIL", "RAIL", "SUBWAY", "TRAM", "TROLLEYBUS"
+            );
+
             converted.modesList = legacyVariables.modes.stream().map(
                 mode -> {
                     OtpGraphQLTransportModeLegacyPlan editedMode = new OtpGraphQLTransportModeLegacyPlan(mode.mode, mode.qualifier);
@@ -37,6 +49,31 @@ public class MonitoredTripLegacyPlanConverter {
                     return OtpGraphQLTransportMode.fromNewModeString(editedMode.toString());
                 }
             ).toList();
+
+
+            PlanModesInput modes = new PlanModesInput();
+            converted.modes = modes;
+            if (legacyModes.stream().anyMatch(transitModes::contains)) {
+                modes.directOnly = false;
+                modes.transitOnly = true;
+
+                PlanTransitModesInput transit = new PlanTransitModesInput();
+                modes.transit = transit;
+
+                transit.transit = legacyModes.stream()
+                    .filter(transitModes::contains)
+                    .map(TransportMode::new)
+                    .toList();
+
+                // Access, transfer and egress can be complicated depending on the primary mode.
+
+                // CAR_PARKING and BICYCLE_PARKING: car/bike is access, and walk is transfer and egress
+                if (legacyModes.contains("CAR_PARK")) {
+                    transit.access = List.of("CAR_PARKING");
+                    transit.transfer = List.of("WALK");
+                    transit.egress = List.of("WALK");
+                }
+            }
         }
 
         // Still populate arriveBy, date, and time in the planConnection params,

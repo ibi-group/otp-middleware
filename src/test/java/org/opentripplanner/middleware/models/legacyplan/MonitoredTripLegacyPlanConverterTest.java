@@ -10,7 +10,9 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MonitoredTripLegacyPlanConverterTest {
     @ParameterizedTest
@@ -68,7 +70,7 @@ class MonitoredTripLegacyPlanConverterTest {
     }
 
     @Test
-    void canConvertModes() {
+    void canConvertModesList() {
         OtpGraphQLVariablesLegacyPlan legacyVariables = new OtpGraphQLVariablesLegacyPlan();
         legacyVariables.modes = List.of(
             new OtpGraphQLTransportModeLegacyPlan("WALK", null),
@@ -82,6 +84,34 @@ class MonitoredTripLegacyPlanConverterTest {
         assertEquals(
             Set.of("WALK", "BUS", "CAR_PARKING", "BICYCLE_RENTAL"),
             result.modesList.stream().map(mode -> mode.mode).collect(Collectors.toSet())
+        );
+    }
+
+    @Test
+    void canConvertParkAndRideModes() {
+        OtpGraphQLVariablesLegacyPlan legacyVariables = new OtpGraphQLVariablesLegacyPlan();
+        legacyVariables.modes = List.of(
+            new OtpGraphQLTransportModeLegacyPlan("WALK", null),
+            new OtpGraphQLTransportModeLegacyPlan("BUS", null),
+            new OtpGraphQLTransportModeLegacyPlan("SUBWAY", null),
+            new OtpGraphQLTransportModeLegacyPlan("CAR", "PARK")
+        );
+
+        var result = MonitoredTripLegacyPlanConverter.convert(legacyVariables);
+        assertNotNull(result);
+        assertNotNull(result.modes);
+        // directOnly must be set to false and transitOnly must be set to true (no no-transit results)
+        // because we are looking for a drive+transit search in this test.
+        assertFalse(result.modes.directOnly);
+        assertTrue(result.modes.transitOnly);
+        assertEquals(List.of("CAR_PARKING"), result.modes.transit.access);
+        // Walk on transfer and egress, the traveler gave up their car at the first transit stop.
+        assertEquals(List.of("WALK"), result.modes.transit.transfer);
+        assertEquals(List.of("WALK"), result.modes.transit.egress);
+        // Transit modes should include bus and subway for this case.
+        assertEquals(
+            Set.of("BUS", "SUBWAY"),
+            result.modes.transit.transit.stream().map(mode -> mode.mode).collect(Collectors.toSet())
         );
     }
 }
