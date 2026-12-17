@@ -54,7 +54,6 @@ public class MonitoredTripLegacyPlanConverter {
             PlanModesInput modes = new PlanModesInput();
             converted.modes = modes;
             if (legacyModes.stream().anyMatch(transitModes::contains)) {
-                modes.directOnly = false;
                 modes.transitOnly = true;
 
                 PlanTransitModesInput transit = new PlanTransitModesInput();
@@ -73,6 +72,9 @@ public class MonitoredTripLegacyPlanConverter {
                     transit.transfer = List.of("WALK");
                     transit.egress = List.of("WALK");
                 }
+            } else {
+                modes.directOnly = true;
+                modes.direct = legacyModes;
             }
         }
 

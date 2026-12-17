@@ -12,6 +12,7 @@ import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MonitoredTripLegacyPlanConverterTest {
@@ -104,6 +105,7 @@ class MonitoredTripLegacyPlanConverterTest {
         // because we are looking for a drive+transit search in this test.
         assertFalse(result.modes.directOnly);
         assertTrue(result.modes.transitOnly);
+        assertNull(result.modes.direct);
         assertEquals(List.of("CAR_PARKING"), result.modes.transit.access);
         // Walk on transfer and egress, the traveler gave up their car at the first transit stop.
         assertEquals(List.of("WALK"), result.modes.transit.transfer);
@@ -113,5 +115,24 @@ class MonitoredTripLegacyPlanConverterTest {
             Set.of("BUS", "SUBWAY"),
             result.modes.transit.transit.stream().map(mode -> mode.mode).collect(Collectors.toSet())
         );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "WALK", "BICYCLE", "CAR" })
+    void canConvertDirectOnlyModes(String mode) {
+        OtpGraphQLVariablesLegacyPlan legacyVariables = new OtpGraphQLVariablesLegacyPlan();
+        legacyVariables.modes = List.of(
+            new OtpGraphQLTransportModeLegacyPlan(mode, null)
+        );
+
+        var result = MonitoredTripLegacyPlanConverter.convert(legacyVariables);
+        assertNotNull(result);
+        assertNotNull(result.modes);
+        // directOnly must be set to true and transitOnly must be set to false
+        // because we are looking for a direct mode (walk only, bike only, etc) search in this test.
+        assertTrue(result.modes.directOnly);
+        assertFalse(result.modes.transitOnly);
+        assertNull(result.modes.transit);
+        assertEquals(List.of(mode), result.modes.direct);
     }
 }
