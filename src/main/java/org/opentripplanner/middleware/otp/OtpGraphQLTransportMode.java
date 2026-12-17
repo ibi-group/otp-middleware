@@ -11,11 +11,21 @@ public class OtpGraphQLTransportMode {
     /** A mode such as WALK, BUS, BIKE */
     public String mode;
 
-
+    /**
+     * Used when converting legacy OTP modes for the plan endpoint.
+     * This will remove the qualifier portion of the mode string.
+     */
     public static OtpGraphQLTransportMode fromModeString(String modeStr) {
         String[] modeParts = modeStr.split("_");
         OtpGraphQLTransportMode graphQLMode = new OtpGraphQLTransportMode();
         graphQLMode.mode = modeParts[0];
+        return graphQLMode;
+    }
+
+    /** Shorthand to pass a planConnection mode */
+    public static OtpGraphQLTransportMode fromNewModeString(String modeStr) {
+        OtpGraphQLTransportMode graphQLMode = new OtpGraphQLTransportMode();
+        graphQLMode.mode = modeStr;
         return graphQLMode;
     }
 

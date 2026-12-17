@@ -1,6 +1,7 @@
 package org.opentripplanner.middleware.models.legacyplan;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.opentripplanner.middleware.otp.OtpGraphQLTransportMode;
 import org.opentripplanner.middleware.otp.OtpGraphQLVariables;
 import org.opentripplanner.middleware.otp.graphql.PlanCoordinateInput;
 import org.opentripplanner.middleware.otp.graphql.PlanLabeledLocationInput;
@@ -19,6 +20,23 @@ public class MonitoredTripLegacyPlanConverter {
         }
         if (legacyVariables.toPlace != null) {
             converted.destination = createPlace(legacyVariables.toPlace);
+        }
+
+        if (legacyVariables.modes != null) {
+            converted.modesList = legacyVariables.modes.stream().map(
+                mode -> {
+                    OtpGraphQLTransportModeLegacyPlan editedMode = new OtpGraphQLTransportModeLegacyPlan(mode.mode, mode.qualifier);
+                    // Common known exceptions for CAR_PARK and BICYCLE_RENT and SCOOTER_RENT
+                    if ("PARK".equals(mode.qualifier)) {
+                        editedMode.qualifier = "PARKING";
+                    }
+                    if ("RENT".equals(mode.qualifier)) {
+                        editedMode.qualifier = "RENTAL";
+                    }
+
+                    return OtpGraphQLTransportMode.fromNewModeString(editedMode.toString());
+                }
+            ).toList();
         }
 
         // Still populate arriveBy, date, and time in the planConnection params,

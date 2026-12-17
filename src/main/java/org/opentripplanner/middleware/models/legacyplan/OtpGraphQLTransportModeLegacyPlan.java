@@ -12,4 +12,18 @@ public class OtpGraphQLTransportModeLegacyPlan {
 
     /** Optional qualifier such as RENT for bike or other vehicle rentals. */
     public String qualifier;
+
+    public OtpGraphQLTransportModeLegacyPlan() {
+        // Default constructor for deserialization
+    }
+
+    public OtpGraphQLTransportModeLegacyPlan(String mode, String qualifier) {
+        this.mode = mode;
+        this.qualifier = qualifier;
+    }
+
+    @Override
+    public String toString() {
+        return mode + (qualifier != null ? "_" + qualifier : "");
+    }
 }

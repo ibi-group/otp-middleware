@@ -5,6 +5,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.opentripplanner.middleware.utils.DateTimeUtils;
 
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -61,5 +65,23 @@ class MonitoredTripLegacyPlanConverterTest {
         assertNotNull(result.destination.location.coordinate);
         assertEquals(33.789, result.destination.location.coordinate.latitude, 0.0005);
         assertEquals(-84.123, result.destination.location.coordinate.longitude, 0.0005);
+    }
+
+    @Test
+    void canConvertModes() {
+        OtpGraphQLVariablesLegacyPlan legacyVariables = new OtpGraphQLVariablesLegacyPlan();
+        legacyVariables.modes = List.of(
+            new OtpGraphQLTransportModeLegacyPlan("WALK", null),
+            new OtpGraphQLTransportModeLegacyPlan("BUS", null),
+            new OtpGraphQLTransportModeLegacyPlan("CAR", "PARK"),
+            new OtpGraphQLTransportModeLegacyPlan("BICYCLE", "RENT")
+        );
+
+        var result = MonitoredTripLegacyPlanConverter.convert(legacyVariables);
+        assertNotNull(result);
+        assertEquals(
+            Set.of("WALK", "BUS", "CAR_PARKING", "BICYCLE_RENTAL"),
+            result.modesList.stream().map(mode -> mode.mode).collect(Collectors.toSet())
+        );
     }
 }
