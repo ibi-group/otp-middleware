@@ -72,6 +72,11 @@ public class MonitoredTripLegacyPlanConverter {
                     transit.transfer = List.of("WALK");
                     transit.egress = List.of("WALK");
                 }
+                if (legacyModes.contains("BICYCLE_PARK")) {
+                    transit.access = List.of("BICYCLE_PARKING");
+                    transit.transfer = List.of("WALK");
+                    transit.egress = List.of("WALK");
+                }
             } else {
                 modes.directOnly = true;
                 modes.direct = converted.modesList.stream().map(mode -> mode.mode).toList();

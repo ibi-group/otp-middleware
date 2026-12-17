@@ -88,14 +88,15 @@ class MonitoredTripLegacyPlanConverterTest {
         );
     }
 
-    @Test
-    void canConvertParkAndRideModes() {
+    @ParameterizedTest
+    @ValueSource(strings = { "BICYCLE", "CAR" })
+    void canConvertParkAndRideModes(String vehicleType) {
         OtpGraphQLVariablesLegacyPlan legacyVariables = new OtpGraphQLVariablesLegacyPlan();
         legacyVariables.modes = List.of(
             new OtpGraphQLTransportModeLegacyPlan("WALK", null),
             new OtpGraphQLTransportModeLegacyPlan("BUS", null),
             new OtpGraphQLTransportModeLegacyPlan("SUBWAY", null),
-            new OtpGraphQLTransportModeLegacyPlan("CAR", "PARK")
+            new OtpGraphQLTransportModeLegacyPlan(vehicleType, "PARK")
         );
 
         var result = MonitoredTripLegacyPlanConverter.convert(legacyVariables);
@@ -106,7 +107,7 @@ class MonitoredTripLegacyPlanConverterTest {
         assertFalse(result.modes.directOnly);
         assertTrue(result.modes.transitOnly);
         assertNull(result.modes.direct);
-        assertEquals(List.of("CAR_PARKING"), result.modes.transit.access);
+        assertEquals(List.of(vehicleType + "_PARKING"), result.modes.transit.access);
         // Walk on transfer and egress, the traveler gave up their car at the first transit stop.
         assertEquals(List.of("WALK"), result.modes.transit.transfer);
         assertEquals(List.of("WALK"), result.modes.transit.egress);
