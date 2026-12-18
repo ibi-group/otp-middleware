@@ -10,6 +10,7 @@ import org.opentripplanner.middleware.otp.graphql.PlanLocationInput;
 import org.opentripplanner.middleware.otp.graphql.PlanModesInput;
 import org.opentripplanner.middleware.otp.graphql.PlanTransitModesInput;
 import org.opentripplanner.middleware.otp.graphql.TransportMode;
+import org.opentripplanner.middleware.persistence.Persistence;
 import org.opentripplanner.middleware.utils.DateTimeUtils;
 
 import java.util.List;
@@ -153,5 +154,12 @@ public class MonitoredTripLegacyPlanConverter {
             : new OtpGraphQLVariables();
 
         return convertedTrip;
+    }
+
+    public static void migrateAllTrips() {
+        for (MonitoredTripLegacyPlan trip : Persistence.monitoredTripsLegacyPlan.getAll()) {
+            MonitoredTrip convertedTrip = convert(trip);
+            Persistence.monitoredTrips.replace(convertedTrip.id, convertedTrip);
+        }
     }
 }

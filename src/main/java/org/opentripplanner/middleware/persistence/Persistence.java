@@ -21,6 +21,7 @@ import org.opentripplanner.middleware.models.TrackedJourney;
 import org.opentripplanner.middleware.models.TripHistoryUpload;
 import org.opentripplanner.middleware.models.TripRequest;
 import org.opentripplanner.middleware.models.TripSummary;
+import org.opentripplanner.middleware.models.legacyplan.MonitoredTripLegacyPlan;
 import org.opentripplanner.middleware.stats.DailyStats;
 import org.opentripplanner.middleware.tripmonitor.jobs.UnsnoozeTripsJob;
 import org.slf4j.Logger;
@@ -59,6 +60,8 @@ public class Persistence {
     public static TypedPersistence<MonitoredTrip> monitoredTrips;
     public static TypedPersistence<MonitoredTrip> deletedMonitoredTrips;
     public static TypedPersistence<UnsnoozeTripsJob.PartialTrip> tripsByLastChecked;
+    // For loading trips on the legacy OTP plan endpoint
+    public static TypedPersistence<MonitoredTripLegacyPlan> monitoredTripsLegacyPlan;
 
     // admin and system reliability collections
     public static TypedPersistence<BugsnagEventRequest> bugsnagEventRequests;
@@ -112,6 +115,7 @@ public class Persistence {
         monitoredTrips = new TypedPersistence(mongoDatabase, MonitoredTrip.class);
         deletedMonitoredTrips = new TypedPersistence(mongoDatabase, MonitoredTrip.class, "DeletedMonitoredTrip");
         tripsByLastChecked = new TypedPersistence(mongoDatabase, UnsnoozeTripsJob.PartialTrip.class, MonitoredTrip.class.getSimpleName());
+        monitoredTripsLegacyPlan = new TypedPersistence(mongoDatabase, MonitoredTripLegacyPlan.class, MonitoredTrip.class.getSimpleName());
 
         // admin and system reliability items
         bugsnagEventRequests = new TypedPersistence(mongoDatabase, BugsnagEventRequest.class);
