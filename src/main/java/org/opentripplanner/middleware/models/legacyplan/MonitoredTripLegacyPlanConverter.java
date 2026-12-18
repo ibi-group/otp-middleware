@@ -83,7 +83,6 @@ public class MonitoredTripLegacyPlanConverter {
             }
         }
 
-        converted.arriveBy = legacyVariables.arriveBy;
         converted.banned = legacyVariables.banned;
         converted.bikeReluctance = legacyVariables.bikeReluctance;
         converted.carReluctance = legacyVariables.carReluctance;
