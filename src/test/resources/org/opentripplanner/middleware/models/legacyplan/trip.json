@@ -1,0 +1,265 @@
+{
+  "id": "8DE7B734-80BF-44F1-B471-0BEEC11BCC28",
+  "arrivalVarianceMinutesThreshold": 5,
+  "attemptsToGetMatchingItinerary": 0,
+  "dateCreated": "2025-09-02T19:48:12.255Z",
+  "departureVarianceMinutesThreshold": 5,
+  "excludeFederalHolidays": true,
+  "friday": true,
+  "from": {
+    "lat": 33.941681,
+    "lon": -84.52948,
+    "name": "Marietta Transfer Center",
+    "stop": {
+      "_id": "U3RvcDpDb2JiTGluYzo5MjAwMzA",
+      "code": "920030",
+      "gtfsId": "CobbLinc:920030",
+      "lat": 33.941681,
+      "lon": -84.52948
+    }
+  },
+  "isActive": true,
+  "itinerary": {
+    "alerts": [],
+    "duration": "3475",
+    "elevationGained": 0,
+    "elevationLost": 0,
+    "endTime": "2025-09-02T20:41:03.000Z",
+    "legs": [
+      {
+        "agency": {
+          "_id": "CobbLinc:0",
+          "gtfsId": "CobbLinc:0",
+          "name": "CobbLinc"
+        },
+        "arrivalDelay": 0,
+        "departureDelay": 0,
+        "distance": 6920.83,
+        "duration": 720,
+        "endTime": "2025-09-02T20:36:00.000Z",
+        "from": {
+          "lat": 33.941681,
+          "lon": -84.52948,
+          "name": "Marietta Transfer Center",
+          "stop": {
+            "_id": "U3RvcDpDb2JiTGluYzo5MjAwMzA",
+            "code": "920030",
+            "gtfsId": "CobbLinc:920030",
+            "lat": 33.941681,
+            "lon": -84.52948
+          }
+        },
+        "headsign": "RAPID - MARTA Arts Center Station",
+        "interlineWithPreviousLeg": false,
+        "intermediateStops": [
+          {
+            "lat": 33.942235,
+            "lon": -84.518214
+          }
+        ],
+        "legGeometry": {
+          "points": "cfdnElt|bOu@vDVJFAFEtDsDHQFW@YAUO}@I@IAMAMCe@M]KYKa@KLk@dAyF@EHg@\\eBHc@BQDUHg@@ODY@[@c@@u@AWA]Cg@Gi@Mu@GUGWGSK[ISc@iAs@_BCIMYIUM_@Ma@S{@I_@Ms@Iq@Gm@@o@Eo@AUA_@?YA_A?y@A_AA_@Ao@?e@?U??@c@@c@@[Bc@J{@N_ALk@Nk@z@eDh@UbAc@XMl@W^QRIVMj@W^ONGVM\\ONI\\Ob@Q`@Q@AbAc@ZO`Aa@@Ab@QTKJGXM`@Sb@Qb@STKJEZONGf@UPI`@Qz@_@FExAo@`@Qd@S^OVKf@U|@c@f@S`Bs@rAm@j@WRI\\Qr@YhAg@v@]b@SdAc@bAe@l@Wn@YJEt@]BAl@Wn@Yp@[LEXOZMTK`@QjAg@~@a@pCkApAi@\\O@Ah@WrB}@JGvDaBbAe@|BeAl@YfCiA@Ah@WXAVQLIRMlAs@LIx@g@R_@XS`@YDC`@]vAiAh@e@BAh@e@j@g@VU^]^]lCeC|AuAbBwAf@g@\\[d@c@|CqC`CwB|BuBLKvAoA~AyAb@_@r@q@`@]`A}@POLMpAiAn@o@h@e@HIBAf@e@LK`@_@JIPQ^[RSXWLK`@_@HGd@c@|@w@HIp@m@ZYBCTSl@k@JKb@_@HIt@q@TSv@s@HIp@m@DEh@e@n@k@j@i@VU`@_@^]PO^]XUb@_@FGXW`A}@JKj@g@ZYn@k@POf@e@bAaA\\GPORSb@a@^[HGZ[VU\\[\\[VU`A{@|@y@RQXWPQVUv@s@l@i@JI|@y@PY"
+        },
+        "mode": "BUS",
+        "realTime": true,
+        "route": {
+          "id": "CobbLinc:11",
+          "color": "F2C318",
+          "gtfsId": "CobbLinc:11",
+          "longName": "Midtown ATL - KSU-Kennesaw Rapid",
+          "shortName": "R10",
+          "textColor": "000000",
+          "type": 3
+        },
+        "startTime": "2025-09-02T20:24:00.000Z",
+        "steps": [],
+        "to": {
+          "lat": 33.901549,
+          "lon": -84.486319,
+          "name": "Cobb Pkwy at Windy Hill Rd",
+          "stop": {
+            "id": "U3RvcDpDb2JiTGluYzo5MjAwNDc",
+            "code": "920047",
+            "gtfsId": "CobbLinc:920047",
+            "lat": 33.901549,
+            "lon": -84.486319
+          }
+        },
+        "transitLeg": true,
+        "trip": {
+          "id": "VHJpcDpDb2JiTGluYzp0NjE2LWI3MS1zbDI",
+          "gtfsId": "CobbLinc:t616-b71-sl2"
+        }
+      },
+      {
+        "arrivalDelay": 0,
+        "departureDelay": 0,
+        "distance": 570.58,
+        "duration": 303,
+        "endTime": "2025-09-02T20:41:03.000Z",
+        "from": {
+          "lat": 33.901549,
+          "lon": -84.486319,
+          "name": "Cobb Pkwy at Windy Hill Rd",
+          "stop": {
+            "id": "U3RvcDpDb2JiTGluYzo5MjAwNDc",
+            "code": "920047",
+            "gtfsId": "CobbLinc:920047",
+            "lat": 33.901549,
+            "lon": -84.486319
+          }
+        },
+        "interlineWithPreviousLeg": false,
+        "legGeometry": {
+          "points": "sk|mEnftbOGGDGf@w@u@Vq@j@a@s@@KiBgD_@\\S_@GKUc@EGCE?AWc@IOQ@S?OE[@QL_ABQE@^@HBf@@h@Bb@GBeAH"
+        },
+        "mode": "WALK",
+        "realTime": false,
+        "rentedBike": false,
+        "startTime": "2025-09-02T20:36:00.000Z",
+        "steps": [
+          {
+            "absoluteDirection": "SOUTHEAST",
+            "distance": 38.61,
+            "lat": 33.9015819,
+            "lon": -84.4862701,
+            "relativeDirection": "DEPART",
+            "streetName": "Cobb Parkway South"
+          },
+          {
+            "absoluteDirection": "NORTH",
+            "distance": 66.78,
+            "lat": 33.9013541,
+            "lon": -84.4859555,
+            "relativeDirection": "HARD_LEFT",
+            "streetName": "Cobb Parkway South"
+          },
+          {
+            "absoluteDirection": "NORTHEAST",
+            "distance": 346.32,
+            "lat": 33.9018772,
+            "lon": -84.4862972,
+            "relativeDirection": "RIGHT",
+            "streetName": "service road"
+          },
+          {
+            "absoluteDirection": "WEST",
+            "distance": 118.88,
+            "lat": 33.9041041,
+            "lon": -84.4845905,
+            "relativeDirection": "HARD_LEFT",
+            "streetName": "service road"
+          }
+        ],
+        "to": {
+          "lat": 33.90441,
+          "lon": -84.48559,
+          "name": "Lincoln Technical Institute, Windy Hill Rd SE, Marietta"
+        },
+        "transitLeg": false
+      }
+    ],
+    "startTime": "2025-09-02T19:43:08.000Z",
+    "transfers": 1,
+    "waitingTime": "480",
+    "walkDistance": 0,
+    "walkTime": "303"
+  },
+  "itineraryExistence": {
+    "id": "5fa4aa84-7ba6-4e95-a59f-f0976ba6bebb",
+    "dateCreated": "2025-09-02T19:48:12.265Z",
+    "error": false,
+    "friday": {
+      "invalidDates": [],
+      "valid": true,
+      "validDates": [
+        "2025-09-05"
+      ]
+    },
+    "lastUpdated": "2025-09-02T19:48:12.265Z",
+    "monday": {
+      "invalidDates": [],
+      "valid": true,
+      "validDates": [
+        "2025-09-08"
+      ]
+    },
+    "saturday": {
+      "invalidDates": [
+        "2025-09-06"
+      ],
+      "valid": false,
+      "validDates": []
+    },
+    "sunday": {
+      "invalidDates": [
+        "2025-09-07"
+      ],
+      "valid": false,
+      "validDates": []
+    },
+    "thursday": {
+      "invalidDates": [],
+      "valid": true,
+      "validDates": [
+        "2025-09-04"
+      ]
+    },
+    "timestamp": "2025-09-02T19:48:12.265Z",
+    "tuesday": {
+      "invalidDates": [],
+      "valid": true,
+      "validDates": [
+        "2025-09-02"
+      ]
+    },
+    "wednesday": {
+      "invalidDates": [],
+      "valid": true,
+      "validDates": [
+        "2025-09-03"
+      ]
+    }
+  },
+  "lastUpdated": "2025-09-02T19:48:12.255Z",
+  "leadTimeInMinutes": 30,
+  "monday": true,
+  "notifyAtLeadingInterval": true,
+  "notifyOnAlert": true,
+  "notifyOnItineraryChange": true,
+  "observers": [],
+  "otp2QueryParams": {
+    "arriveBy": false,
+    "banned": {},
+    "date": "2025-09-02",
+    "fromPlace": "Marietta Transfer Center::33.941681,-84.52948",
+    "modes": [
+      {
+        "mode": "BUS"
+      },
+      {
+        "mode": "SUBWAY"
+      },
+      {
+        "mode": "TRAM"
+      }
+    ],
+    "numItineraries": 3,
+    "time": "15:43",
+    "toPlace": "Lincoln Technical Institute, Windy Hill Rd SE, Marietta::33.90441,-84.48559",
+    "wheelchair": false
+  },
+  "saturday": false,
+  "snoozed": true,
+  "sunday": false,
+  "thursday": true,
+  "to": {
+    "lat": 33.90441,
+    "lon": -84.48559,
+    "name": "Lincoln Technical Institute, Windy Hill Rd SE, Marietta"
+  },
+  "tripName": "School",
+  "tuesday": true,
+  "userId": "fa936641-94ff-42fd-ba10-ffd07a1dcbfc",
+  "wednesday": true
+}
