@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.opentripplanner.middleware.models.MonitoredTrip;
+import org.opentripplanner.middleware.otp.OtpGraphQLVariables;
 import org.opentripplanner.middleware.testutils.CommonTestUtils;
 import org.opentripplanner.middleware.utils.DateTimeUtils;
 import org.opentripplanner.middleware.utils.JsonUtils;
@@ -154,6 +155,47 @@ class MonitoredTripLegacyPlanConverterTest {
     }
 
     @Test
+    void canConvertOtp2ParamsObject() throws IOException {
+        MonitoredTripLegacyPlan trip = JsonUtils.getPOJOFromJSON(
+            CommonTestUtils.getTestResourceAsString("models/legacyplan/trip.json"),
+            MonitoredTripLegacyPlan.class
+        );
+
+        OtpGraphQLVariables convertedParams = MonitoredTripLegacyPlanConverter.convert(trip.otp2QueryParams);
+
+        // Basic query params should be preserved
+        assertEquals(trip.otp2QueryParams.arriveBy, convertedParams.arriveBy);
+        assertEquals(trip.otp2QueryParams.banned, convertedParams.banned);
+        assertEquals(trip.otp2QueryParams.bikeReluctance, convertedParams.bikeReluctance);
+        assertEquals(trip.otp2QueryParams.carReluctance, convertedParams.carReluctance);
+        assertEquals(trip.otp2QueryParams.mobilityProfile, convertedParams.mobilityProfile);
+        assertEquals(trip.otp2QueryParams.numItineraries, convertedParams.numItineraries);
+        assertEquals(trip.otp2QueryParams.preferred, convertedParams.preferred);
+        assertEquals(trip.otp2QueryParams.unpreferred, convertedParams.unpreferred);
+        assertEquals(trip.otp2QueryParams.walkReluctance, convertedParams.walkReluctance);
+        assertEquals(trip.otp2QueryParams.walkSpeed, convertedParams.walkSpeed);
+        assertEquals(trip.otp2QueryParams.wheelchair, convertedParams.wheelchair);
+
+        // These should be preserved too, but they are for reference only.
+        assertEquals(trip.otp2QueryParams.date, convertedParams.date);
+        assertEquals(trip.otp2QueryParams.time, convertedParams.time);
+
+        // Origin and destination should be converted.
+        assertEquals(trip.from.name, convertedParams.origin.label);
+        assertEquals(trip.from.lat, convertedParams.origin.location.coordinate.latitude, 1e-6);
+        assertEquals(trip.from.lon, convertedParams.origin.location.coordinate.longitude, 1e-6);
+
+        assertEquals(trip.to.name, convertedParams.destination.label);
+        assertEquals(trip.to.lat, convertedParams.destination.location.coordinate.latitude, 1e-6);
+        assertEquals(trip.to.lon, convertedParams.destination.location.coordinate.longitude, 1e-6);
+
+        // dateTime should be converted (we checked arriveBy cases and the time zone in another test).
+        assertFalse(convertedParams.arriveBy);
+        assertNotNull(convertedParams.dateTime.earliestDeparture);
+        assertTrue(convertedParams.dateTime.earliestDeparture.startsWith("2025-09-02T15:43-"));
+    }
+
+    @Test
     void canConvertTripFromPOJO() throws IOException {
         MonitoredTripLegacyPlan trip = JsonUtils.getPOJOFromJSON(
             CommonTestUtils.getTestResourceAsString("models/legacyplan/trip.json"),
@@ -189,35 +231,8 @@ class MonitoredTripLegacyPlanConverterTest {
         assertEquals(trip.journeyState, convertedTrip.journeyState);
         assertEquals(trip.to, convertedTrip.to);
 
-        // Basic query params should be preserved
-        assertEquals(trip.otp2QueryParams.arriveBy, convertedTrip.otp2QueryParams.arriveBy);
-        assertEquals(trip.otp2QueryParams.banned, convertedTrip.otp2QueryParams.banned);
-        assertEquals(trip.otp2QueryParams.bikeReluctance, convertedTrip.otp2QueryParams.bikeReluctance);
-        assertEquals(trip.otp2QueryParams.carReluctance, convertedTrip.otp2QueryParams.carReluctance);
-        assertEquals(trip.otp2QueryParams.mobilityProfile, convertedTrip.otp2QueryParams.mobilityProfile);
-        assertEquals(trip.otp2QueryParams.numItineraries, convertedTrip.otp2QueryParams.numItineraries);
-        assertEquals(trip.otp2QueryParams.preferred, convertedTrip.otp2QueryParams.preferred);
-        assertEquals(trip.otp2QueryParams.unpreferred, convertedTrip.otp2QueryParams.unpreferred);
-        assertEquals(trip.otp2QueryParams.walkReluctance, convertedTrip.otp2QueryParams.walkReluctance);
-        assertEquals(trip.otp2QueryParams.walkSpeed, convertedTrip.otp2QueryParams.walkSpeed);
-        assertEquals(trip.otp2QueryParams.wheelchair, convertedTrip.otp2QueryParams.wheelchair);
-
-        // These should be preserved too, but they are for reference only.
-        assertEquals(trip.otp2QueryParams.date, convertedTrip.otp2QueryParams.date);
-        assertEquals(trip.otp2QueryParams.time, convertedTrip.otp2QueryParams.time);
-
-        // Origin and destination should be converted.
+        // Origin, destination, date/time should be converted (we checked those in another test).
         assertEquals(trip.from.name, convertedTrip.otp2QueryParams.origin.label);
-        assertEquals(trip.from.lat, convertedTrip.otp2QueryParams.origin.location.coordinate.latitude, 1e-6);
-        assertEquals(trip.from.lon, convertedTrip.otp2QueryParams.origin.location.coordinate.longitude, 1e-6);
-
-        assertEquals(trip.to.name, convertedTrip.otp2QueryParams.destination.label);
-        assertEquals(trip.to.lat, convertedTrip.otp2QueryParams.destination.location.coordinate.latitude, 1e-6);
-        assertEquals(trip.to.lon, convertedTrip.otp2QueryParams.destination.location.coordinate.longitude, 1e-6);
-
-        // dateTime should be converted (we checked arriveBy cases and the time zone in another test).
-        assertFalse(convertedTrip.otp2QueryParams.arriveBy);
-        assertNotNull(convertedTrip.otp2QueryParams.dateTime.earliestDeparture);
         assertTrue(convertedTrip.otp2QueryParams.dateTime.earliestDeparture.startsWith("2025-09-02T15:43-"));
     }
 }
