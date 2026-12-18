@@ -16,15 +16,18 @@ import static org.opentripplanner.middleware.utils.ConfigUtils.DEFAULT_ENV;
  * config file is defined, it must be the first argument. e.g.
  * <p>
  * /configurations/test/env.yml --endpoints --recurring-jobs monitor-all-trips-job
+ * /configurations/test/env.yml --endpoints no --migrate-trips
  */
 public class CommandLineProcessor {
     public static final List<String> END_POINTS_ONLY_FLAGS = List.of("--endpoints", "-E");
     public static final String END_POINTS_ONLY_ERROR_MESSAGE = "Unknown end point only argument: %s. Valid arguments are: 'yes' & 'no'.";
     public static final List<String> RECURRING_JOB_FLAGS = List.of("--recurring-jobs", "-R");
     public static final String RECURRING_JOB_ERROR_MESSAGE = "Unknown recurring job: %s. Valid jobs are: %s.";
+    public static final List<String> MIGRATE_TRIPS_FLAGS = List.of("--migrate-trips", "-M");
 
     private final Set<RecurringJob> recurringJobs;
     private boolean hadEndPoints;
+    private boolean migrateTrips;
     private String configFile;
 
     public CommandLineProcessor() {
@@ -49,6 +52,9 @@ public class CommandLineProcessor {
             }
             if (END_POINTS_ONLY_FLAGS.contains(flag)) {
                 defineEndPoints(commandValues);
+            }
+            if (MIGRATE_TRIPS_FLAGS.contains(flag)) {
+                defineTripMigration(commandValues);
             }
         });
     }
@@ -109,12 +115,25 @@ public class CommandLineProcessor {
         }
     }
 
+    /**
+     * Define if trip migration should be performed (default: no).
+     */
+    private void defineTripMigration(Set<String> tripArguments) {
+        if ((tripArguments.size() == 1 && tripArguments.contains("yes"))) {
+            migrateTrips = true;
+        }
+    }
+
     public Set<RecurringJob> getRecurringJobs() {
         return recurringJobs;
     }
 
     public boolean hasEndPoints() {
         return hadEndPoints;
+    }
+
+    public boolean hasMigrateTrips() {
+        return migrateTrips;
     }
 
     public String getConfigFile() {

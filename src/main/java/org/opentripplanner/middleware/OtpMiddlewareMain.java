@@ -21,6 +21,7 @@ import org.opentripplanner.middleware.controllers.api.TrackedTripController;
 import org.opentripplanner.middleware.controllers.api.TripHistoryController;
 import org.opentripplanner.middleware.controllers.api.TripSurveyController;
 import org.opentripplanner.middleware.docs.PublicApiDocGenerator;
+import org.opentripplanner.middleware.models.legacyplan.MonitoredTripLegacyPlanConverter;
 import org.opentripplanner.middleware.otp.OtpVersion;
 import org.opentripplanner.middleware.persistence.Persistence;
 import org.opentripplanner.middleware.recurringjobs.RecurringJob;
@@ -67,24 +68,28 @@ public class OtpMiddlewareMain {
         // Required for notification content.
         TemplateUtils.initialize();
 
-        if (processor.hasEndPoints()) {
-            // This must take place before the main thread is blocked below.
-            initializeHttpEndpoints();
-        }
+        if (processor.hasMigrateTrips()) {
+            MonitoredTripLegacyPlanConverter.migrateAllTrips();
+        } else {
+            if (processor.hasEndPoints()) {
+                // This must take place before the main thread is blocked below.
+                initializeHttpEndpoints();
+            }
 
-        if (!inTestEnvironment) {
-            // Initialize Bugsnag in order to report application errors.
-            BugsnagReporter.initializeBugsnagErrorReporting();
-            Set<RecurringJob> recurringJobs = processor.getRecurringJobs();
-            if (!recurringJobs.isEmpty()) {
-                recurringJobs.forEach(RecurringJob::schedule);
-                try {
-                    // Block the main thread until the scheduler is terminated to prevent the application from
-                    // immediately stopping.
-                    Scheduler.schedulerService.awaitTermination(Long.MAX_VALUE, TimeUnit.MILLISECONDS);
-                } catch (InterruptedException e) {
-                    LOG.info("Shutting down.", e);
-                    Thread.currentThread().interrupt();
+            if (!inTestEnvironment) {
+                // Initialize Bugsnag in order to report application errors.
+                BugsnagReporter.initializeBugsnagErrorReporting();
+                Set<RecurringJob> recurringJobs = processor.getRecurringJobs();
+                if (!recurringJobs.isEmpty()) {
+                    recurringJobs.forEach(RecurringJob::schedule);
+                    try {
+                        // Block the main thread until the scheduler is terminated to prevent the application from
+                        // immediately stopping.
+                        Scheduler.schedulerService.awaitTermination(Long.MAX_VALUE, TimeUnit.MILLISECONDS);
+                    } catch (InterruptedException e) {
+                        LOG.info("Shutting down.", e);
+                        Thread.currentThread().interrupt();
+                    }
                 }
             }
         }

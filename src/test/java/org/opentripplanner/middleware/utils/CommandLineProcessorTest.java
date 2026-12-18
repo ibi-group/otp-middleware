@@ -9,6 +9,7 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.opentripplanner.middleware.utils.CommandLineProcessor.END_POINTS_ONLY_FLAGS;
+import static org.opentripplanner.middleware.utils.CommandLineProcessor.MIGRATE_TRIPS_FLAGS;
 import static org.opentripplanner.middleware.utils.CommandLineProcessor.RECURRING_JOB_FLAGS;
 import static org.opentripplanner.middleware.utils.ConfigUtils.DEFAULT_ENV;
 
@@ -34,6 +35,7 @@ class CommandLineProcessorTest {
         final String endPointFlagShorthand = END_POINTS_ONLY_FLAGS.get(1);
         final String recurringJobFlagLonghand = RECURRING_JOB_FLAGS.get(0);
         final String recurringJobFlagShorthand = RECURRING_JOB_FLAGS.get(1);
+        final String migrateTripsLonghand = MIGRATE_TRIPS_FLAGS.get(0);
 
         return Stream.of(
             new CommandLineTestCase()
@@ -91,7 +93,10 @@ class CommandLineProcessorTest {
             new CommandLineTestCase()
                 .withCommand(endPointFlagLonghand, "off")
                 .withErrorMessage(CommandLineProcessor.getEndPointsOnlyErrorMessage("[off]"))
-                .withMessage("Unknown argument, throw exception.")
+                .withMessage("Unknown argument, throw exception."),
+            new CommandLineTestCase()
+                .withCommand(migrateTripsLonghand, "yes")
+                .withMessage("Migrate trips task")
         );
     }
 
